@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, FormEvent } from 'react';
+import type { ArticleStateType, OptionType } from 'src/constants/articleProps';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
 import { Select } from 'src/ui/select';
+import { clsx } from 'clsx';
 
 import {
 	fontFamilyOptions,
@@ -13,21 +15,12 @@ import {
 } from 'src/constants/articleProps';
 import { Separator } from 'src/ui/separator';
 import { RadioGroup } from 'src/ui/radio-group';
-import type { OptionType } from 'src/constants/articleProps';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 
 import styles from './ArticleParamsForm.module.scss';
 
-type ArticleStyles = {
-	font: string;
-	fontSize: string;
-	fontColor: string;
-	backgroundColor: string;
-	contentWidth: string;
-};
-
 type ArticleParamsFormProps = {
-	onApply: (styles: ArticleStyles) => void; // Функция, которую передал App
+	onApply: (styles: ArticleStateType) => void;
 };
 
 export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
@@ -55,56 +48,36 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 
 	const resetForm = (e?: ReactMouseEvent<HTMLButtonElement>) => {
 		e?.preventDefault();
-		const defaultFormData = {
-			font: defaultArticleState.fontFamilyOption.value,
-			fontSize: defaultArticleState.fontSizeOption.value,
-			fontColor: defaultArticleState.fontColor.value,
-			backgroundColor: defaultArticleState.backgroundColor.value,
-			contentWidth: defaultArticleState.contentWidth.value,
-		};
-
 		setFont(defaultArticleState.fontFamilyOption);
 		setFontSize(defaultArticleState.fontSizeOption);
 		setFontColor(defaultArticleState.fontColor);
 		setBackgroundColor(defaultArticleState.backgroundColor);
 		setContentWidth(defaultArticleState.contentWidth);
-
-		onApply(defaultFormData);
+		onApply(defaultArticleState);
 		setIsMenuOpen(false);
 	};
 
 	const handleApply = (event?: FormEvent<HTMLFormElement>) => {
 		event?.preventDefault();
-
-		const formData = {
-			font: font.value,
-			fontSize: fontSize.value,
-			fontColor: fontColor.value,
-			backgroundColor: backgroundColor.value,
-			contentWidth: contentWidth.value,
-		};
-
-		onApply(formData);
+		onApply({
+			fontFamilyOption: font,
+			fontSizeOption: fontSize,
+			fontColor: fontColor,
+			backgroundColor: backgroundColor,
+			contentWidth: contentWidth,
+		});
 		setIsMenuOpen(false);
 	};
 
 	useEffect(() => {
-		if (isMenuOpen == true) {
-			refContainer.current?.classList.add(styles.container_open);
-		} else {
-			refContainer.current?.classList.remove(styles.container_open);
-		}
-	}, [isMenuOpen]);
+		if (!isMenuOpen) return;
 
-	useEffect(() => {
 		const handleClickOutside = (e: globalThis.MouseEvent) => {
 			const target = e.target as Element | null;
 			if (!target) return;
-
 			if (target.closest('[data-ignore-outside]')) return;
 
 			if (
-				isMenuOpen &&
 				refContainer.current &&
 				!refContainer.current.contains(target as Node)
 			) {
@@ -112,9 +85,7 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 			}
 		};
 
-		if (isMenuOpen) {
-			document.addEventListener('mousedown', handleClickOutside);
-		}
+		document.addEventListener('mousedown', handleClickOutside);
 
 		return () => {
 			document.removeEventListener('mousedown', handleClickOutside);
@@ -122,19 +93,18 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 	}, [isMenuOpen]);
 
 	useEffect(() => {
-		const handleEnter = (e: KeyboardEvent) => {
-			if (e.key === 'Enter' && isMenuOpen) {
-				e.preventDefault();
+		if (!isMenuOpen) return;
 
+		const handleEnter = (e: KeyboardEvent) => {
+			if (e.key === 'Enter') {
+				e.preventDefault();
 				setTimeout(() => {
 					handleApply();
 				}, 0);
 			}
 		};
 
-		if (isMenuOpen) {
-			document.addEventListener('keydown', handleEnter);
-		}
+		document.addEventListener('keydown', handleEnter);
 
 		return () => {
 			document.removeEventListener('keydown', handleEnter);
@@ -144,11 +114,12 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 	return (
 		<>
 			<ArrowButton isOpen={isMenuOpen} onClick={handleClick} />
-			<aside className={styles.container} ref={refContainer}>
-				<form
-					onSubmit={handleApply}
-					className={styles.form}
-					style={{ gap: 50 }}>
+			<aside
+				className={clsx(styles.container, {
+					[styles.container_open]: isMenuOpen,
+				})}
+				ref={refContainer}>
+				<form onSubmit={handleApply} className={styles.form}>
 					<h1 className={styles.h1}>Задайте параметры</h1>
 					<Select
 						title={'шрифт'}

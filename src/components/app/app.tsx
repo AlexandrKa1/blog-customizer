@@ -1,27 +1,17 @@
 import { CSSProperties, useState } from 'react';
 import { ArticleParamsForm } from '../article-params-form';
-import { defaultArticleState } from '../../constants/articleProps';
+import {
+	defaultArticleState,
+	ArticleStateType,
+} from '../../constants/articleProps';
 import { Article } from '../article';
 import styles from './app.module.scss';
 
-type ArticleStyles = {
-	font: string;
-	fontSize: string;
-	fontColor: string;
-	backgroundColor: string;
-	contentWidth: string;
-};
-
 export const App = () => {
-	const [appStyle, setAppStyle] = useState({
-		font: defaultArticleState.fontFamilyOption.value,
-		fontSize: defaultArticleState.fontSizeOption.value,
-		fontColor: defaultArticleState.fontColor.value,
-		backgroundColor: defaultArticleState.backgroundColor.value,
-		contentWidth: defaultArticleState.contentWidth.value,
-	});
+	const [appStyle, setAppStyle] =
+		useState<ArticleStateType>(defaultArticleState);
 
-	const updateAppStyle = (newStyles: ArticleStyles) => {
+	const updateAppStyle = (newStyles: ArticleStateType) => {
 		setAppStyle((prev) => ({ ...prev, ...newStyles }));
 	};
 
@@ -30,11 +20,11 @@ export const App = () => {
 			className={styles.main}
 			style={
 				{
-					'--font-family': appStyle.font,
-					'--font-size': appStyle.fontSize,
-					'--font-color': appStyle.fontColor,
-					'--container-width': appStyle.contentWidth,
-					'--bg-color': appStyle.backgroundColor,
+					'--font-family': appStyle.fontFamilyOption.value,
+					'--font-size': appStyle.fontSizeOption.value,
+					'--font-color': appStyle.fontColor.value,
+					'--container-width': appStyle.contentWidth.value,
+					'--bg-color': appStyle.backgroundColor.value,
 				} as CSSProperties
 			}>
 			<ArticleParamsForm onApply={updateAppStyle} />
